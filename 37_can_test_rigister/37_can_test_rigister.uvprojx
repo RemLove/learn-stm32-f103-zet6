@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath>D:\keil5\pack\ARM\CMSIS\5.9.0\CMSIS\Core\Include;.\Hardware\LED;.\Hardware\KEY;.\Hardware\USART;.\Hardware\CAN;.\37_can_test_rigister\Code;.\37_can_test_rigister\Start</IncludePath>
+              <IncludePath>D:\Project\keil\pack\ARM\CMSIS\5.9.0\CMSIS\Core\Include;.\Hardware\LED;.\Hardware\KEY;.\Hardware\USART;.\Hardware\CAN;.\37_can_test_rigister\Code;.\37_can_test_rigister\Start</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>

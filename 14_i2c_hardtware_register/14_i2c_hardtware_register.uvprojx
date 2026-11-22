@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath>D:\keil5\pack\ARM\CMSIS\5.9.0\CMSIS\Core\Include;.\Hardware\LED;.\Hardware\KEY;.\Hardware\USART;.\Hardware\I2C;.\Intertface\EEPROM;.\14_i2c_hardtware_register\Code;.\14_i2c_hardtware_register\Start</IncludePath>
+              <IncludePath>D:\Project\keil\pack\ARM\CMSIS\5.9.0\CMSIS\Core\Include;.\Hardware\LED;.\Hardware\KEY;.\Hardware\USART;.\Hardware\I2C;.\Intertface\EEPROM;.\14_i2c_hardtware_register\Code;.\14_i2c_hardtware_register\Start</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
