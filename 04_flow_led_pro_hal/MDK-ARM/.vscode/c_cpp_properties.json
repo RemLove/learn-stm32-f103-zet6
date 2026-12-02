@@ -99,16 +99,16 @@
         {
             "name": "04_flow_led_pro_hal",
             "includePath": [
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Core\\Inc",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\STM32F1xx_HAL_Driver\\Inc\\Legacy",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\CMSIS\\Include",
-                "D:\\keil5\\core\\ARM\\ARMCC\\include",
-                "D:\\keil5\\core\\ARM\\ARMCC\\include\\rw",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\MDK-ARM",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Core\\Src",
-                "d:\\keil5\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\STM32F1xx_HAL_Driver\\Src"
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Core\\Inc",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\STM32F1xx_HAL_Driver\\Inc\\Legacy",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\STM32F1xx_HAL_Driver\\Inc",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\CMSIS\\Device\\ST\\STM32F1xx\\Include",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\CMSIS\\Include",
+                "D:\\Project\\keil\\core\\ARM\\ARMCC\\include",
+                "D:\\Project\\keil\\core\\ARM\\ARMCC\\include\\rw",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\MDK-ARM",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Core\\Src",
+                "d:\\Project\\stm32zet6\\04_flow_led_pro_hal\\Drivers\\STM32F1xx_HAL_Driver\\Src"
             ],
             "defines": [
                 "USE_HAL_DRIVER",
