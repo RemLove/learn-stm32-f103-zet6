@@ -23,7 +23,6 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-extern volatile int rx_count;
 #include "bootloader.h"
 /* USER CODE END Includes */
 
@@ -99,9 +98,10 @@ int main(void)
   while (1)
   {
     /* USER CODE END WHILE */
+
+    /* USER CODE BEGIN 3 */
     printf("%d\r\n", rx_count);
     HAL_Delay(3000);
-    /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
 }
