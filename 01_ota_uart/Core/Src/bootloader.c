@@ -3,6 +3,21 @@
 #define RX_BUFFER_SIZE 256
 uint8_t rx_buffer[RX_BUFFER_SIZE];
 volatile int rx_count = 0;
+/* STM32F103zet6 Flash 总容量为 512K bootloader占用 16K app占用248k 下载区占用 248K */
+#define APP_START_ADDRESS 0x08004000                      // 应用程序起始地址  bootloader占用 16K, 所以应用程序从 0x08004000 开始
+#define APP_ADDR_END 0x08041FFF                           // 应用程序结束地址
+#define APP_Reset_Handler_ADDRESS (APP_START_ADDRESS + 4) // 中断复位函数地址
+
+#define FLASH_PAGE_SIZE 2048                        // STM32F103zet6 Flash 页大小为 2K
+#define APP_PAGE_COUNT 124                          // 应用程序占用的页数 248K / 2K = 124
+#define APP_SIZE (APP_PAGE_COUNT * FLASH_PAGE_SIZE) // 应用程序占用的字节数 248K
+/* 一页2048字节 半字写入2字节 上机位一包数据256字节 光标看当前是否为2048的倍数 是否为新的一页 新的一页->擦 否则->不擦 */
+static uint32_t app_write_offset = 0; // app已写入字节数
+// static uint8_t page_erased[APP_PAGE_COUNT]; // 记录已经擦除过的页数 每擦除一页 对应位置1
+
+/* 当发送的字节数是计数时，写入只能半字写入（两个字节）可能会有遗留的字节，导致下次写入失败 */
+static uint8_t last_byte_flag = 0; // 手上是否有字节
+static uint8_t last_byte = 0;      // 手上字节是谁
 
 void Bootloader_Init(void)
 {
@@ -11,13 +26,86 @@ void Bootloader_Init(void)
 
 void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size)
 {
+    uint16_t halfword = 0;
+    uint16_t count = 0;
     if (huart->Instance == USART1)
     {
         rx_count += Size;
-        /* 这里先不做 memset:
-         * 1) 下一次 ReceiveToIdle 会把新数据从 rx_buffer[0] 开始覆盖, 不需要清
-         * 2) 写 OTA 解析时必须在这里读取 rx_buffer[0..Size-1] 再重挂接收,
-         *    先 memset 就把刚收到的固件数据抹掉了 */
+        // 合法性检查
+        if (app_write_offset + Size > APP_SIZE)
+        {
+            // 越界了
+            printf("error!\r\n");
+            HAL_UARTEx_ReceiveToIdle_IT(&huart1, rx_buffer, RX_BUFFER_SIZE); // 先把退路铺好
+            return;
+        }
+        // 解锁flash
+        HAL_FLASH_Unlock();
+        while (count < Size) // 拆分收到的字节
+        {
+            if (last_byte_flag == 0) // 如果手上没字节
+            {
+                last_byte = rx_buffer[count];
+                last_byte_flag = 1;
+                count++;
+                continue;
+            }
+            // 如果手上有字节了 拼接一下
+            halfword = (uint16_t)last_byte | (uint16_t)((uint16_t)rx_buffer[count] << 8);
+            // 写之前检查是否需要擦除
+            // 光标看当前是否为2048的倍数 是否为新的一页
+            if (app_write_offset % FLASH_PAGE_SIZE == 0) // 是新的一页并且没有越界
+            {
+                // 擦除
+                FLASH_EraseInitTypeDef EraseInitStruct;
+                uint32_t PageError = 0;
+                EraseInitStruct.TypeErase = FLASH_TYPEERASE_PAGES;                  // 页擦除
+                EraseInitStruct.PageAddress = APP_START_ADDRESS + app_write_offset; // 擦除地址
+                EraseInitStruct.NbPages = 1;                                        // 擦除的页数 1页
+                if (HAL_FLASHEx_Erase(&EraseInitStruct, &PageError) != HAL_OK)
+                {
+
+                    printf("erase fail!\r\n");
+                } // 擦除失败
+                // 擦除完成 把对应擦除位图置1
+                // page_erased[app_write_offset / FLASH_PAGE_SIZE] |= 1 << (app_write_offset / FLASH_PAGE_SIZE);
+            }
+            /*  写半字 */
+            if (HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD,
+                                  APP_START_ADDRESS + app_write_offset,
+                                  (uint64_t)halfword) != HAL_OK)
+            {
+                printf("program fail! off=%u\r\n", (unsigned int)app_write_offset);
+                break;
+            }
+            // 移动光标
+            app_write_offset += 2;
+            last_byte_flag = 0;
+            count++;
+        }
+
+        // 上锁flash
+        HAL_FLASH_Lock();
+        // 再次开启接收
         HAL_UARTEx_ReceiveToIdle_IT(&huart1, (uint8_t *)rx_buffer, RX_BUFFER_SIZE);
     }
+}
+
+void Bootloader_jumpToApp(void)
+{
+    // 1.栈顶合法性检查
+    if ((*(volatile uint32_t *)APP_START_ADDRESS < 0x20000000) || (*(volatile uint32_t *)APP_START_ADDRESS > 0x20010000))
+    {
+        // 栈顶不合法，直接返回，不执行跳转
+        return;
+    }
+    // 2.关闭中断
+    __disable_irq();
+    // 3.反初始化
+    HAL_DeInit();
+    // 4.设置主堆栈指针MSP
+    __set_MSP(*(volatile uint32_t *)APP_START_ADDRESS);
+    // 5.跳转到应用程序的复位向量地址
+    void (*app_reset_handler)(void) = (void (*)(void))(*(volatile uint32_t *)APP_Reset_Handler_ADDRESS);
+    app_reset_handler();
 }
