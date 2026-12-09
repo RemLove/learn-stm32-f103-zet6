@@ -22,7 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#define APP_START_ADDRESS 0x08004000   
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -65,7 +65,12 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+	// 2.关闭中断
+    __disable_irq();
+	 //设置中断向量表偏移寄存器
+    SCB->VTOR = APP_START_ADDRESS;
+	//开中断
+	__enable_irq();
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/

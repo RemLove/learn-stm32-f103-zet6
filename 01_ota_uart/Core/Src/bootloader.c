@@ -105,7 +105,9 @@ void Bootloader_jumpToApp(void)
     HAL_DeInit();
     // 4.设置主堆栈指针MSP
     __set_MSP(*(volatile uint32_t *)APP_START_ADDRESS);
-    // 5.跳转到应用程序的复位向量地址
+    // 5.设置中断向量表偏移寄存器
+    SCB->VTOR = APP_START_ADDRESS;
+    // 6.跳转到应用程序的复位向量地址
     void (*app_reset_handler)(void) = (void (*)(void))(*(volatile uint32_t *)APP_Reset_Handler_ADDRESS);
     app_reset_handler();
 }

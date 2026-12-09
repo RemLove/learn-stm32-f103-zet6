@@ -102,6 +102,7 @@ int main(void)
     /* USER CODE BEGIN 3 */
     printf("%d\r\n", rx_count);
     HAL_Delay(3000);
+    Bootloader_jumpToApp();
   }
   /* USER CODE END 3 */
 }
