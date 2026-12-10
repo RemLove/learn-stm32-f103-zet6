@@ -100,9 +100,26 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    static uint32_t s_last_count = 0;    /* 上次看到的字节数 */
+    static uint32_t s_last_activity = 0; /* 最近一次收到字节的时刻 */
+    uint32_t now = HAL_GetTick();
+
+    /* 有新字节到达就续期: 上位机还在传, 就不能跳走 */
+    if ((uint32_t)rx_count != s_last_count)
+    {
+      s_last_count = (uint32_t)rx_count;
+      s_last_activity = now;
+    }
+
+    /* 静默超过时间窗才尝试跳转;
+     * APP 无效时 Bootloader_jumpToApp 内部会直接返回, 于是留在这里继续收固件 */
+    if ((now - s_last_activity) > BTLD_UPDATE_WINDOW_MS)
+    {
+      Bootloader_jumpToApp();
+    }
+
     printf("%d\r\n", rx_count);
-    HAL_Delay(3000);
-    Bootloader_jumpToApp();
+    HAL_Delay(1000);
   }
   /* USER CODE END 3 */
 }
